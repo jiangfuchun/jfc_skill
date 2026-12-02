@@ -57,6 +57,8 @@ cp -r translate-bilingual ~/.claude/skills/
 - 「**写一份液冷行业的深度报告**」→ 触发 `industry-research`
 - 「**把这个文档翻译成中英对照**」→ 触发 `translate-bilingual`
 
+安装完成后运行 `claude --version` 确认版本。
+
 ## 语法示例
 
 ### company-research
