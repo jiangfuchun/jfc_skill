@@ -782,6 +782,54 @@ def build_report(date_text, previous_date, zt, dt, zb, yzt, warnings, api_counts
             "bottom": sorted(yzt, key=lambda item: item["pct"])[:5],
         }
 
+    board_order = ["主板", "创业板", "科创板", "北交所"]
+    by_board = {}
+    for board in board_order:
+        zt_board = [item for item in zt if item["board"] == board]
+        zb_board = [item for item in zb if item["board"] == board]
+        dt_board = [item for item in dt if item["board"] == board]
+        reach_board = len(zt_board) + len(zb_board)
+        board_ladder = Counter(item["boards"] for item in zt_board)
+        board_promotion = None
+        if yzt:
+            yzt_board = [item for item in yzt if item["board"] == board]
+            if yzt_board:
+                promoted_board = [item for item in yzt_board if item["code"] in zt_codes]
+                first_board_items = [item for item in yzt_board if item["y_boards"] == 1]
+                streak_items = [item for item in yzt_board if item["y_boards"] >= 2]
+                first_promoted = [item for item in first_board_items if item["code"] in zt_codes]
+                streak_promoted = [item for item in streak_items if item["code"] in zt_codes]
+                board_promotion = {
+                    "yesterday_count": len(yzt_board),
+                    "promoted_count": len(promoted_board),
+                    "rate": _round(len(promoted_board) / len(yzt_board) * 100.0, 1),
+                    "first_board": {
+                        "yesterday_count": len(first_board_items),
+                        "promoted": len(first_promoted),
+                        "rate": _round(len(first_promoted) / len(first_board_items) * 100.0, 1)
+                        if first_board_items
+                        else 0.0,
+                    },
+                    "streak": {
+                        "yesterday_count": len(streak_items),
+                        "promoted": len(streak_promoted),
+                        "rate": _round(len(streak_promoted) / len(streak_items) * 100.0, 1)
+                        if streak_items
+                        else 0.0,
+                    },
+                }
+        by_board[board] = {
+            "zt_count": len(zt_board),
+            "zb_count": len(zb_board),
+            "dt_count": len(dt_board),
+            "reach_count": reach_board,
+            "seal_rate": _round(len(zt_board) / reach_board * 100.0, 1) if reach_board else 0.0,
+            "break_rate": _round(len(zb_board) / reach_board * 100.0, 1) if reach_board else 0.0,
+            "max_height": max(board_ladder) if board_ladder else 0,
+            "ladder": {str(key): value for key, value in sorted(board_ladder.items(), reverse=True)},
+            "promotion": board_promotion,
+        }
+
     industries = defaultdict(lambda: {"zt_count": 0, "dt_count": 0, "zt_stocks": [], "dt_stocks": []})
     for item in zt:
         if item["industry"]:
@@ -821,6 +869,7 @@ def build_report(date_text, previous_date, zt, dt, zb, yzt, warnings, api_counts
         "max_dt_days": max_dt_days,
         "promotion": promotion,
         "yesterday_zt": yesterday,
+        "by_board": by_board,
         "board_distribution": dict(board_distribution),
         "dt_board_distribution": dict(dt_board_distribution),
         "time_distribution": {key: time_distribution.get(key, 0) for key in ["09:25-09:30", "09:30-10:00", "10:00-11:30", "13:00-14:00", "14:00-15:00", "未知"]},
@@ -960,6 +1009,31 @@ def render_markdown(report):
     if sentiment.get("temperature") is not None:
         lines.append("| 情绪温度（启发式） | {} / 100（{}） |".format(sentiment["temperature"], sentiment["level"]))
     lines.append("")
+
+    by_board = metrics.get("by_board") or {}
+    if by_board:
+        lines.append("### 分板统计")
+        lines.append("")
+        lines.append("| 板块 | 涨停 | 炸板 | 跌停 | 封板率 | 炸板率 | 最高板 | 昨涨停晋级率 |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+        for board in ["主板", "创业板", "科创板", "北交所"]:
+            item = by_board.get(board) or {}
+            board_promotion = item.get("promotion") or {}
+            lines.append(
+                "| {} | {} | {} | {} | {} | {} | {} | {} |".format(
+                    board,
+                    item.get("zt_count", 0),
+                    item.get("zb_count", 0),
+                    item.get("dt_count", 0),
+                    _fmt_plain_pct(item.get("seal_rate")),
+                    _fmt_plain_pct(item.get("break_rate")),
+                    item.get("max_height", 0),
+                    _fmt_plain_pct(board_promotion.get("rate")),
+                )
+            )
+        lines.append("")
+        lines.append("> 顶层封板率、炸板率、晋级率、情绪温度为全市场混算；分板判断用上表，跨板比较用累计涨幅。")
+        lines.append("")
 
     if report["indices"]:
         lines.append("### 指数")
@@ -1208,6 +1282,7 @@ def main(argv=None):
             except DataError as exc:
                 warnings.append("同花顺涨停原因获取失败，涨停原因/板型标注为待补充：{}".format(exc))
             if reason_map:
+                ths_anomalies = []
                 for stock in zt:
                     info = reason_map.get(stock["code"])
                     if not info:
@@ -1217,7 +1292,17 @@ def main(argv=None):
                     stock["ths_high_days"] = info["high_days"] or ""
                     stock["is_again"] = info["is_again"]
                     if info.get("seal_rate") is not None:
-                        stock["seal_success_rate"] = _round(_num(info["seal_rate"]) * 100.0, 1)
+                        seal_value = _num(info["seal_rate"]) * 100.0
+                        if seal_value <= 0 and stock["break_times"] == 0:
+                            ths_anomalies.append(stock["name"])
+                        else:
+                            stock["seal_success_rate"] = _round(seal_value, 1)
+                if ths_anomalies:
+                    warnings.append(
+                        "同花顺封板成功率存在异常 0 值（收盘涨停且炸板 0 次却显示 0%），已忽略：{}。".format(
+                            "、".join(ths_anomalies[:10])
+                        )
+                    )
                 if len(reason_map) != len(zt):
                     warnings.append(
                         "同花顺涨停池 {} 条，与东财涨停池 {} 条存在口径差异，未匹配个股的原因待补充。".format(
@@ -1229,6 +1314,9 @@ def main(argv=None):
         else:
             for stock in zt:
                 stock["reason"] = "待补充"
+            warnings.append(
+                "已跳过同花顺涨停原因（--no-reason）：原因/板型待补充，且未做东财与同花顺涨停池口径核对。"
+            )
 
         indices = []
         try:

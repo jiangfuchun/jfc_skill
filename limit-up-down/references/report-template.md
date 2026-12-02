@@ -59,6 +59,19 @@
           </tbody>
         </table>
       </div>
+      <h3>分板统计</h3>
+      <p class="lead">顶层封板率/炸板率/晋级率/温度为全市场混算；分板判断以下表为准。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>板块</th><th class="num">涨停</th><th class="num">炸板</th><th class="num">跌停</th><th class="num">封板率</th><th class="num">炸板率</th><th class="num">最高板</th><th class="num">昨涨停晋级率</th></tr></thead>
+          <tbody>
+            <tr><td>主板</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td></tr>
+            <tr><td>创业板</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td></tr>
+            <tr><td>科创板</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td></tr>
+            <tr><td>北交所</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td><td class="num">{{...}}</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="card">
@@ -323,7 +336,8 @@ tr:hover td { background: #fafafa; }
 
 - Hero 的一句话总结必须包含“温度 + 周期 + 主线 + 高度”四个要素，例如：“情绪偏热、主线算力、最高 6 板，但高标封单弱，注意分歧。”
 - KPI 四格：涨停家数、跌停家数、最高连板、情绪温度。没有温度数据时写“待补充”。
-- 市场全景表至少包含：涨停/炸板/跌停、封板率/炸板率、最高连板、1进2/连板晋级率、昨日涨停今日平均涨幅。
+- 市场全景表至少包含：涨停/炸板/跌停、封板率/炸板率、最高连板、1进2/连板晋级率、昨日涨停今日平均涨幅；并给出分板统计表（`metrics.by_board`：主板/创业板/科创板/北交所的涨停、炸板、跌停、封板率、炸板率、最高板、晋级率）。顶层混算值要注明“全市场混算”。
+- 跌停 0 家时，表中写“0（接口口径）”，正文和第十节写“不据此断言无亏钱效应，未交叉验证”。
 - 连板梯队表按高度从高到低；1 板个股很多时列前 15 只 + “等 N 只”。
 - 高标表最多列 10 只；封单统一用“亿”或“万”，并在表头注明。
 - 晋级率表按“昨日 N 板 → 今日 N+1 板”分行；合计行写整体晋级率。
