@@ -101,6 +101,13 @@ cp -r translate-bilingual ~/.claude/skills/
 
 > 支持三种输入方式：URL、本地文件路径、直接粘贴文本。输出双栏对照的 HTML 文件，代码块/公式/Mermaid 流程图保持原样不翻译。
 
+## 作者
+
+本仓库由 **jiangfuchun** 创建并维护，负责 `company-research`、`industry-research`、`translate-bilingual` 三个 Skill 的设计与实现。
+
+- GitHub: [@jiangfuchun](https://github.com/jiangfuchun)
+- 项目地址: [jiangfuchun/jfc_skill](https://github.com/jiangfuchun/jfc_skill)
+
 ## 注意事项
 
 本仓库提供的 `company-research`、`industry-research` 等 Skill 是**金融分析工具**，用于辅助研究和学习，生成的研报、估值与结论均由 AI 基于公开信息整理，仅供研究参考，**不构成任何投资建议、要约或承诺**，也不构成买卖任何证券、基金或其他金融产品的推荐。
