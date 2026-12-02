@@ -1,6 +1,6 @@
 # jfc_skill
 
-JFC Claude Code 技能仓库 — 为 Claude Code 提供专业化的行业研究与翻译能力。
+JFC Claude Code 技能仓库 — 为 Claude Code 提供专业化的行业研究、市场复盘与翻译能力。
 
 ## 技能列表
 
@@ -9,6 +9,7 @@ JFC Claude Code 技能仓库 — 为 Claude Code 提供专业化的行业研究�
 | **company-research** | 上市公司深度研报引擎。整合 8 大经典方法论（波特五力、护城河、杜邦分解、估值矩阵、SWOT、ESG、管理层评估、行业生命周期），生成结构化的 HTML 研报 | `公司研报` `深度研究` `分析公司` `写研报` `equity research` `股票分析` `上市公司研报` |
 | **industry-research** | 行业深度研报引擎。输入一个行业名词，自动完成全行业研究分析 — 涵盖产业链拆解、全球竞争格局、龙头公司分析、A 股标的扫描、投资价值评估，输出精美 HTML 研报 | `行业研报` `industry research` `行业深度研究` `产业链分析` `行业分析` `行业报告` |
 | **translate-bilingual** | 中英对照翻译工具。将英文内容（支持本地文件、URL、粘贴文本）逐段翻译为中文，生成双栏对照 HTML 页面，支持代码块、Mermaid 流程图、公式等元素的保留 | `翻译` `translate` `双栏` `中英对照` `bilingual` `英译中` `en2zh` |
+| **limit-up-down** | A 股涨停/跌停复盘与连板高度分析引擎。采集涨停池、跌停池、炸板池与昨日涨停表现，计算连板梯队、封板率、炸板率、晋级率、赚钱效应，定位情绪周期，并按连板高度给出分层、带风控条件的研究建议，输出 HTML 复盘报告 | `涨停复盘` `跌停分析` `连板` `打板` `晋级率` `封板率` `炸板率` `情绪周期` `龙头` `高标` |
 
 ## 安装方法
 
@@ -35,6 +36,9 @@ cp -r industry-research ~/.claude/skills/
 
 # 安装 translate-bilingual
 cp -r translate-bilingual ~/.claude/skills/
+
+# 安装 limit-up-down
+cp -r limit-up-down ~/.claude/skills/
 ```
 
 ### 方式三：在 Claude Code 项目配置中引用
@@ -44,7 +48,7 @@ cp -r translate-bilingual ~/.claude/skills/
 ```json
 {
   "skills": {
-    "paths": ["/path/to/jfc_skill/company-research", "/path/to/jfc_skill/industry-research", "/path/to/jfc_skill/translate-bilingual"]
+    "paths": ["/path/to/jfc_skill/company-research", "/path/to/jfc_skill/industry-research", "/path/to/jfc_skill/translate-bilingual", "/path/to/jfc_skill/limit-up-down"]
   }
 }
 ```
@@ -56,6 +60,7 @@ cp -r translate-bilingual ~/.claude/skills/
 - 「**帮我看一下特斯拉的深度研报**」→ 触发 `company-research`
 - 「**写一份液冷行业的深度报告**」→ 触发 `industry-research`
 - 「**把这个文档翻译成中英对照**」→ 触发 `translate-bilingual`
+- 「**复盘一下今天的涨停和连板**」→ 触发 `limit-up-down`
 
 安装完成后运行 `claude --version` 确认版本。
 
@@ -101,16 +106,31 @@ cp -r translate-bilingual ~/.claude/skills/
 
 > 支持三种输入方式：URL、本地文件路径、直接粘贴文本。输出双栏对照的 HTML 文件，代码块/公式/Mermaid 流程图保持原样不翻译。
 
+### limit-up-down
+
+```
+# 复盘最近交易日
+/limit-up-down
+
+# 复盘指定交易日
+/limit-up-down 2026-12-02
+
+# 按连板高度分析
+/limit-up-down 今天的涨停连板梯队和晋级率
+```
+
+> 默认分析最近交易日。输出包含市场全景、连板梯队、封板率/炸板率、晋级率、赚钱效应、跌停结构、情绪周期定位，以及按连板高度分层的条件式研究建议和次日推演。数据采集脚本使用 Python 3 标准库，无需安装依赖；也可手动粘贴行情数据。
+
 ## 作者
 
-本仓库由 **jiangfuchun** 创建并维护，负责 `company-research`、`industry-research`、`translate-bilingual` 三个 Skill 的设计与实现。
+本仓库由 **jiangfuchun** 创建并维护，负责 `company-research`、`industry-research`、`translate-bilingual`、`limit-up-down` 四个 Skill 的设计与实现。
 
 - GitHub: [@jiangfuchun](https://github.com/jiangfuchun)
 - 项目地址: [jiangfuchun/jfc_skill](https://github.com/jiangfuchun/jfc_skill)
 
 ## 注意事项
 
-本仓库提供的 `company-research`、`industry-research` 等 Skill 是**金融分析工具**，用于辅助研究和学习，生成的研报、估值与结论均由 AI 基于公开信息整理，仅供研究参考，**不构成任何投资建议、要约或承诺**，也不构成买卖任何证券、基金或其他金融产品的推荐。
+本仓库提供的 `company-research`、`industry-research`、`limit-up-down` 等 Skill 是**金融分析工具**，用于辅助研究和学习，生成的研报、估值、复盘结论与策略框架均由 AI 基于公开信息整理，仅供研究参考，**不构成任何投资建议、要约或承诺**，也不构成买卖任何证券、基金或其他金融产品的推荐。
 
 ### 投资风险提示
 
